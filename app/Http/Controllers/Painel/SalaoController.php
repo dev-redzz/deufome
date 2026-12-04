@@ -68,6 +68,11 @@ class SalaoController extends Controller
             $conta = Atendimento::conta($t, $s, ! empty($in['cobrar_taxa']));
             ['subtotal' => $subtotal, 'taxa' => $taxa, 'desconto' => $desconto, 'gorjeta' => $gorjeta, 'total' => $total] = $conta;
             $pessoas = max(1, min(50, (int) ($in['pessoas'] ?? 1)));
+            if ($total === 0) {
+                self::liberarSemCobranca($tid, $s);
+
+                return ['subtotal' => 0, 'taxa' => 0, 'total' => 0, 'limpos' => [], 'desconto' => 0];
+            }
             $pagamentos = $in['pagamentos'] ?? null;
             if ($pagamentos === null && isset($in['forma'])) {
                 $pagamentos = [['forma' => $in['forma'], 'valor' => $total]];
@@ -163,10 +168,28 @@ class SalaoController extends Controller
         if ($o['status'] === 'fechada') {
             erro(409, 'A conta desta mesa já foi fechada.');
         }
-        DB::update("UPDATE orders SET status = 'cancelado', updated_at = ? WHERE id = ?", [agora(), (int) $id]);
-        Auditoria::registrar((int) $u['tenant_id'], 'usuario:'.$u['id'], 'pedido.cancelado', $id, ['motivo' => $motivo]);
+        $tid = (int) $u['tenant_id'];
+        $liberada = DB::transaction(function () use ($id, $tid) {
+            DB::update("UPDATE orders SET status = 'cancelado', updated_at = ? WHERE id = ?", [agora(), (int) $id]);
+            $s = DB::selectOne('SELECT s.* FROM table_sessions s JOIN orders o ON o.session_id = s.id WHERE o.id = ?', [(int) $id]);
+            if ($s && ! DB::scalar("SELECT 1 FROM orders WHERE session_id = ? AND status <> 'cancelado'", [$s['id']])) {
+                self::liberarSemCobranca($tid, $s);
 
-        return response()->json(['ok' => true]);
+                return true;
+            }
+
+            return false;
+        });
+        Auditoria::registrar($tid, 'usuario:'.$u['id'], 'pedido.cancelado', $id, ['motivo' => $motivo]);
+
+        return response()->json(['ok' => true, 'mesa_liberada' => $liberada]);
+    }
+
+    /** Mesa sem nada a cobrar (todos os pedidos cancelados): encerra a sessão sem pagamento e o tablet volta ao início. */
+    private static function liberarSemCobranca(int $tid, array $s): void
+    {
+        DB::update("UPDATE table_sessions SET status = 'cancelada', fechada_em = ?, subtotal = 0, taxa = 0, total = 0, desconto = 0, gorjeta = 0 WHERE id = ?", [agora(), $s['id']]);
+        DB::update("UPDATE service_calls SET status = 'atendido', atendido_em = ? WHERE tenant_id = ? AND (session_id = ? OR (table_id = ? AND status = 'aberto'))", [agora(), $tid, $s['id'], $s['table_id']]);
     }
 
     public function atender(string $id)

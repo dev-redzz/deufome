@@ -156,5 +156,20 @@ s, ex = req(A, "GET", "/api/config/exportar")
 checar("exporta os dados", s == 200 and ex["cardapio"] and ex["contas"])
 checar("exclusão exige o nome certo", req(A, "POST", "/api/config/excluir", {"confirmacao": "x"})[0] == 422)
 
+print("Mesa sem nada a cobrar")
+livre2 = next(m for m in req(A, "GET", "/api/mesas")[1]["mesas"] if not m["tablet"] and not m["ocupada"] and m["id"] != mesa)["id"]
+_, r2 = req(A, "POST", "/api/dispositivos", {"nome": "Tablet V3b", "mesa_id": livre2})
+tk2 = req(T, "POST", "/api/tablet/ativar", {"codigo": r2["ativacao"]["codigo"]})[1]["token"]
+pa = req(T, "POST", "/api/tablet/pedidos", {"chave": str(uuid.uuid4()), "itens": [{"produto_id": refri["id"], "quantidade": 1}]}, token=tk2)[1]
+pb = req(T, "POST", "/api/tablet/pedidos", {"chave": str(uuid.uuid4()), "itens": [{"produto_id": refri["id"], "quantidade": 1}]}, token=tk2)[1]
+ids = [p["id"] for p in req(T, "GET", "/api/tablet/estado", token=tk2)[1]["pedidos"]]
+s1 = req(A, "POST", f"/api/salao/pedidos/{ids[0]}/cancelar", {"motivo": "teste"})[1]
+checar("cancelar um de dois pedidos mantém a mesa", s1.get("mesa_liberada") is False)
+s2 = req(A, "POST", f"/api/salao/pedidos/{ids[1]}/cancelar", {"motivo": "teste"})[1]
+checar("cancelar o último pedido libera a mesa", s2.get("mesa_liberada") is True)
+checar("tablet volta sem sessão", req(T, "GET", "/api/tablet/estado", token=tk2)[1]["sessao"] is None)
+m2 = next(x for x in req(A, "GET", "/api/salao/mesas")[1]["mesas"] if x["id"] == livre2)
+checar("salão mostra a mesa livre", m2["sessao"] is None)
+
 print(f"\n{ok} ok, {falhas} falha(s)")
 sys.exit(1 if falhas else 0)

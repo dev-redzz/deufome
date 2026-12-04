@@ -655,6 +655,17 @@ import DF from './comum.js';
     };
     function pintarPagamentos() {
       const { total } = contas();
+      const btnF = m.el.querySelector('#fechar');
+      if (total === 0) {
+        m.el.querySelector('#pagamentos').innerHTML = '<p class="aviso-zero">Esta mesa não tem nada a cobrar (pedidos cancelados ou nenhum pedido). Libere a mesa para o tablet voltar ao início.</p>';
+        m.el.querySelector('#restante').textContent = '';
+        m.el.querySelector('#maisPg').classList.add('oculto');
+        btnF.innerHTML = `${icone('check', 20, 3)} Liberar mesa sem cobrança`;
+        btnF.disabled = false;
+        return;
+      }
+      m.el.querySelector('#maisPg').classList.remove('oculto');
+      btnF.innerHTML = `${icone('check', 20, 3)} Receber e liberar mesa`;
       const soma = pagamentos.reduce((a, p) => a + (p.valor || 0), 0);
       const resta = total - soma;
       const ok = resta === 0 && pagamentos.every(p => p.forma && p.valor > 0);
@@ -771,15 +782,18 @@ import DF from './comum.js';
       if (c) {
         const motivo = prompt('Motivo do cancelamento:');
         if (!motivo) return;
-        try { await api(`/api/salao/pedidos/${c.dataset.cancelar}/cancelar`, { metodo: 'POST', dados: { motivo } }); carregar(); } catch (er) { falhou(er); }
+        try {
+          const res = await api(`/api/salao/pedidos/${c.dataset.cancelar}/cancelar`, { metodo: 'POST', dados: { motivo } });
+          if (res.mesa_liberada) { toast('Pedido cancelado. Como não sobrou nada na conta, a mesa foi liberada.'); m.fechar(); } else carregar();
+        } catch (er) { falhou(er); }
       }
       if (e.target.closest('#reabrir')) { try { await api(`/api/salao/sessoes/${id}/reabrir`, { metodo: 'POST' }); carregar(); } catch (er) { falhou(er); } }
       if (e.target.closest('#fechar')) {
         lerPagamentos();
         const b = e.target.closest('#fechar'); b.disabled = true;
         try {
-          const res = await api(`/api/salao/sessoes/${id}/fechar`, { metodo: 'POST', dados: { cobrar_taxa: cobrarTaxa, pessoas, pagamentos } });
-          toast(`Conta de ${real(res.total)} recebida. Mesa liberada.`); m.fechar();
+          const res = await api(`/api/salao/sessoes/${id}/fechar`, { metodo: 'POST', dados: { cobrar_taxa: cobrarTaxa, pessoas, pagamentos: contas().total === 0 ? [] : pagamentos } });
+          toast(res.total ? `Conta de ${real(res.total)} recebida. Mesa liberada.` : 'Mesa liberada sem cobrança.'); m.fechar();
         } catch (er) { falhou(er); b.disabled = false; }
       }
     });
