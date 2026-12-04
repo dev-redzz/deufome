@@ -13,6 +13,7 @@
   <div class="coz-ferramentas">
     <button class="ferr" id="esgotar"><span class="fi" data-ic="lixo"></span><span>Esgotou algo?</span></button>
     <button class="ferr" id="autoImp"><span class="fi" data-ic="impressora"></span><span>Impressão auto.</span></button>
+    <button class="ferr imp-status oculto" id="statusImp" title="Toque para imprimir um teste"></button>
     <button class="ferr" id="som"><span class="fi" data-ic="sino"></span><span>Ativar som</span></button>
   </div>
   <span class="relogio" id="relogio"></span>

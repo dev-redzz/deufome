@@ -179,4 +179,23 @@ class PlataformaController extends Controller
 
         return response()->json(['ok' => true]);
     }
+
+    /** Suporte: entra no painel de um restaurante como o dono, com volta para a plataforma. */
+    public function acessar(string $id)
+    {
+        $admin = usuario();
+        $t = DB::selectOne('SELECT id, nome, status FROM tenants WHERE id = ?', [(int) $id]) ?? erro(404, 'Estabelecimento não encontrado.');
+        if ($t['status'] !== 'ativo') {
+            erro(409, 'Desbloqueie o estabelecimento antes de acessar o painel dele.');
+        }
+        $dono = DB::selectOne("SELECT id, nome FROM users WHERE tenant_id = ? AND ativo = 1 ORDER BY papel = 'dono' DESC, papel = 'gerente' DESC, id LIMIT 1", [$t['id']])
+            ?? erro(409, 'Este estabelecimento não tem nenhuma pessoa ativa para acessar.');
+        \App\Services\Auditoria::registrar((int) $t['id'], 'usuario:'.$admin['id'], 'suporte.acesso', (string) $dono['id'], ['admin' => $admin['email']]);
+        \App\Http\Controllers\Auth\SessaoController::entrarComo((int) $dono['id']);
+        $s = request()->session();
+        $s->forget('boas_vindas');
+        $s->put('suporte_de', (int) $admin['id']);
+
+        return response()->json(['ok' => true, 'estabelecimento' => $t['nome']]);
+    }
 }

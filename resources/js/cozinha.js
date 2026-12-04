@@ -1,7 +1,7 @@
 import DF from './comum.js';
 
 (() => {
-  const { icone, esc, api, toast, segundosDesde, tempo, imprimir } = DF;
+  const { icone, esc, api, toast, segundosDesde, tempo, imprimir, situacaoImpressora } = DF;
   let estab = '', autoImprimir = false, pedidosAtuais = [];
   try { autoImprimir = localStorage.getItem('deufome_auto_imprimir') === '1'; } catch {}
   let ATRASO_MIN = 15, rodape = '', somPadraoAplicado = false, setor = '';
@@ -35,7 +35,12 @@ import DF from './comum.js';
         if (!somPadraoAplicado) { somPadraoAplicado = true; if (r.config.som === false) botaoSom.classList.add('oculto'); }
       }
       desenhar(r.pedidos, new Set(novos.map(p => p.id)));
-      if (autoImprimir && novos.length) imprimir(novos.map(textoTicket).join('<div style="page-break-after:always"></div>'));
+      if (autoImprimir && novos.length) {
+        imprimir(novos.map(textoTicket).join('<div style="page-break-after:always"></div>'), { aviso: false }).then(sit => {
+          const nums = novos.map(p => p.numero).join(', ');
+          toast(sit.direta ? `Pedido ${nums} enviado para a impressora.` : `Pedido ${nums}: a janela de impressão abriu. Abra a cozinha pelo atalho para imprimir direto.`, sit.direta ? '' : 'aviso');
+        });
+      }
       conhecidos = new Set(r.pedidos.map(p => p.id));
     } catch (e) {
       if (e.status === 401) location.href = '/admin?voltar=/cozinha';
@@ -86,6 +91,18 @@ import DF from './comum.js';
       ${p.itens.map(i => `<div class="g">${i.quantidade}x ${esc(i.nome)}</div>${i.adicionais.length ? `<div class="add">+ ${esc(i.adicionais.join(', '))}</div>` : ''}${i.observacao ? `<div class="obs">** ${esc(i.observacao)} **</div>` : ''}`).join('')}<hr>${rodape ? `<div class="c">${esc(rodape)}</div>` : ''}`;
   }
 
+  const statusImp = document.getElementById('statusImp');
+  function pintarImpressora(sit = situacaoImpressora()) {
+    if (!sit) { statusImp.classList.add('oculto'); return; }
+    statusImp.classList.remove('oculto');
+    statusImp.classList.toggle('ligado', sit.direta);
+    statusImp.classList.toggle('alerta', !sit.direta);
+    statusImp.innerHTML = `<span class="ponto-imp"></span><span>${sit.direta ? 'Impressora conectada' : 'Impressão com janela'}</span>`;
+  }
+  pintarImpressora();
+  document.addEventListener('deufome:impressora', e => pintarImpressora(e.detail));
+  statusImp.onclick = () => imprimir(`<h1>${esc(estab || 'Deu Fome')}</h1><div class="c">Teste de impressão da cozinha</div><hr><div class="c">${new Date().toLocaleString('pt-BR')}</div>`);
+
   const botaoAuto = document.getElementById('autoImp');
   const pintarAuto = () => { botaoAuto.classList.toggle('ligado', autoImprimir); botaoAuto.lastElementChild.textContent = autoImprimir ? 'Impressão ligada' : 'Impressão auto.'; };
   pintarAuto();
@@ -93,7 +110,10 @@ import DF from './comum.js';
     autoImprimir = !autoImprimir;
     try { localStorage.setItem('deufome_auto_imprimir', autoImprimir ? '1' : '0'); } catch {}
     pintarAuto();
-    toast(autoImprimir ? 'Pedidos novos serão impressos assim que chegarem.' : 'Impressão automática desligada.');
+    if (autoImprimir && !situacaoImpressora()) {
+      toast('Impressão automática ligada. Imprimindo um teste para conferir a impressora…');
+      setTimeout(() => statusImp.onclick(), 900);
+    } else toast(autoImprimir ? 'Pedidos novos serão impressos assim que chegarem.' : 'Impressão automática desligada.');
   };
 
   document.querySelector('.colunas').addEventListener('click', async e => {

@@ -77,7 +77,7 @@ const DF = (() => {
     el.setAttribute('role', 'status');
     el.textContent = msg;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.classList.add('saindo'); setTimeout(() => el.remove(), 260); }, 2800);
+    toastTimer = setTimeout(() => { el.classList.add('saindo'); setTimeout(() => el.remove(), 260); }, tipo === 'aviso' ? 6500 : 2800);
   }
 
   async function api(caminho, { metodo = 'GET', dados, headers = {}, form } = {}) {
@@ -123,14 +123,31 @@ const DF = (() => {
   window.addEventListener('error', e => reportarErro(e.message, e.error?.stack || `${e.filename}:${e.lineno}:${e.colno}`));
   window.addEventListener('unhandledrejection', e => { const r = e.reason; if (r && (r.status || r.offline)) return; reportarErro(r?.message || String(r), r?.stack); });
 
-  function imprimir(html) {
+  /**
+   * Imprime pela área oculta. Com o Chrome aberto pelo atalho (--kiosk-printing), window.print() volta na hora,
+   * sem janela: é assim que sabemos que a impressão foi direto para a impressora padrão.
+   */
+  const CHAVE_IMP = 'deufome_impressora';
+  function situacaoImpressora() { try { return JSON.parse(localStorage.getItem(CHAVE_IMP) || 'null'); } catch { return null; } }
+  function imprimir(html, { aviso = true } = {}) {
     let area = document.getElementById('area-impressao');
     if (!area) { area = document.createElement('div'); area.id = 'area-impressao'; document.body.appendChild(area); }
     area.innerHTML = html;
     document.body.classList.add('imprimindo');
-    const fim = () => { document.body.classList.remove('imprimindo'); area.innerHTML = ''; window.removeEventListener('afterprint', fim); };
-    window.addEventListener('afterprint', fim);
-    setTimeout(() => { window.print(); setTimeout(fim, 1500); }, 60);
+    return new Promise(ok => setTimeout(() => {
+      const t0 = performance.now();
+      window.print();
+      const direta = performance.now() - t0 < 500;
+      document.body.classList.remove('imprimindo'); area.innerHTML = '';
+      const sit = { direta, quando: new Date().toISOString() };
+      try { localStorage.setItem(CHAVE_IMP, JSON.stringify(sit)); } catch {}
+      if (aviso) {
+        if (direta) toast('Impressora conectada: a comanda foi direto para a impressora.');
+        else toast('A janela de impressão abriu. Para imprimir direto, abra pelo atalho em Configurações › Cozinha e impressão.', 'aviso');
+      }
+      document.dispatchEvent(new CustomEvent('deufome:impressora', { detail: sit }));
+      ok(sit);
+    }, 60));
   }
 
   const dataHora = utc => new Date(utc.replace(' ', 'T') + 'Z').toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -151,7 +168,7 @@ const DF = (() => {
     });
   }
 
-  return { icone, real, esc, uid, toast, api, modal, segundosDesde, tempo, imprimir, dataHora, contar };
+  return { icone, real, esc, uid, toast, api, modal, segundosDesde, tempo, imprimir, situacaoImpressora, dataHora, contar };
 })();
 
 window.DF = DF;

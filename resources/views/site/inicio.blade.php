@@ -9,12 +9,12 @@
     ['nome' => 'Mar Azul', 'cor' => '#2563EB', 'frase' => 'Peixe fresco todos os dias', 'mesa' => 'Varanda 2'],
   ];
   $gestao = [
-    ['<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'Relatórios', 'Vendas por dia, horário de pico, mais vendidos e ticket médio.'],
+    ['<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'Relatórios', 'Vendas por dia e por hora, mais vendidos e ticket médio.'],
     ['<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>', 'Fechamento de caixa', 'O dia somado por forma de pagamento, pronto para imprimir.'],
     ['<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>', 'Equipe com funções', 'Dono, gerente, caixa e cozinha, cada um vê só o que precisa.'],
     ['<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', 'Horário de funcionamento', 'Fora do horário, o tablet mostra o cardápio e pausa os pedidos.'],
-    ['<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.9z"/>', 'Avaliações', 'O cliente avalia ao pedir a conta e você acompanha a nota.'],
-    ['<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>', 'Backup todo dia', 'Uma cópia dos dados vai para o seu e-mail todos os dias.'],
+    ['<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.9z"/>', 'Avaliações', 'No fim da refeição o cliente dá nota ao atendimento e a cada prato. O relatório mostra os pratos com nota baixa.'],
+    ['<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>', 'Seus dados guardados', 'O banco é copiado todo dia, e você baixa os dados do restaurante quando quiser.'],
   ];
 @endphp
 
@@ -32,7 +32,7 @@
           <a href="#como-funciona" class="sc-btn sc-btn-papel">Ver como funciona</a>
         </div>
         <ul class="mt-9 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[14px] text-texto-2">
-          @foreach (['Qualquer tablet Android', 'Sem app para o cliente', 'Pronto em minutos'] as $item)
+          @foreach (['Qualquer tablet Android', 'Sem app para o cliente', 'Sem cartão para criar a conta'] as $item)
             <li class="flex items-center gap-2"><span class="text-manjericao">{!! $icone($check, 18) !!}</span>{{ $item }}</li>
           @endforeach
         </ul>
@@ -79,7 +79,7 @@
   {{-- como funciona: três comandas no trilho --}}
   <section id="como-funciona" class="sc-escuro">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 py-20">
-      <h2 class="font-display font-extrabold text-4xl sm:text-5xl tracking-[-.03em] max-w-[18ch] text-white">Do sentar ao pagar, sem esperar o garçom</h2>
+      <h2 class="font-display font-extrabold text-4xl sm:text-5xl tracking-[-.03em] max-w-[18ch] text-white">Mesa, cozinha e caixa na mesma conta</h2>
       <p class="mt-4 text-lg text-[#B7BEDD] max-w-[56ch]">O pedido sai do tablet da mesa, aparece na tela da cozinha e chega pronto no caixa.</p>
       <div class="sc-trilho-largo mt-14">
         <div class="grid md:grid-cols-3 gap-6">
@@ -107,7 +107,7 @@
   {{-- personalização --}}
   <section class="mx-auto max-w-6xl px-4 sm:px-6 py-20 grid lg:grid-cols-[1fr_1.3fr] gap-12 items-center">
     <div>
-      <h2 class="font-display font-extrabold text-4xl sm:text-5xl tracking-[-.03em] max-w-[14ch]">O tablet com a cara da sua casa</h2>
+      <h2 class="font-display font-extrabold text-4xl sm:text-5xl tracking-[-.03em] max-w-[14ch]">Tablet com o logo e as cores da casa</h2>
       <p class="mt-5 text-lg text-texto-2 max-w-[42ch]">Logo, cor, fonte, foto do salão, Wi-Fi e Instagram na tela inicial. Você muda no painel e os tablets atualizam em segundos.</p>
       <ul class="mt-6 space-y-2 font-semibold">
         @foreach (['Tema claro ou escuro e 4 estilos de letra', 'Faixa de promoção e selos como "Novidade"', 'Os mais pedidos aparecem em destaque sozinhos'] as $item)
@@ -134,8 +134,8 @@
 
   {{-- gestão --}}
   <section id="recursos" class="mx-auto max-w-6xl px-4 sm:px-6 pb-20">
-    <h2 class="font-display font-extrabold text-4xl sm:text-5xl tracking-[-.03em] max-w-[20ch]">E um painel para cuidar do restaurante</h2>
-    <p class="mt-4 text-lg text-texto-2 max-w-[56ch]">Vendas do dia, mapa do salão, cozinha e quem chamou o garçom na primeira tela. O resto fica a um toque.</p>
+    <h2 class="font-display font-extrabold text-4xl sm:text-5xl tracking-[-.03em] max-w-[20ch]">Painel do restaurante</h2>
+    <p class="mt-4 text-lg text-texto-2 max-w-[56ch]">A primeira tela mostra as vendas do dia, o mapa do salão, a cozinha e quem chamou o garçom.</p>
     <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-7">
       @foreach ($gestao as [$d, $t, $txt])
         <div class="sc-ticket">
@@ -149,8 +149,8 @@
 
   {{-- tablet x QR --}}
   <section class="mx-auto max-w-6xl px-4 sm:px-6 pb-20">
-    <h2 class="font-display font-extrabold text-4xl tracking-[-.03em] max-w-[20ch]">Por que um tablet fixo e não só QR Code?</h2>
-    <p class="mt-4 text-lg text-texto-2 max-w-[60ch]">Com QR Code, cada cliente usa o próprio celular: precisa de internet, bateria, e muita gente desiste. Com o tablet do restaurante, a mesa já está pronta para pedir.</p>
+    <h2 class="font-display font-extrabold text-4xl tracking-[-.03em] max-w-[20ch]">Tablet fixo ou QR Code</h2>
+    <p class="mt-4 text-lg text-texto-2 max-w-[60ch]">Com QR Code, cada cliente abre o cardápio no próprio celular, com a internet e a bateria dele. O tablet do restaurante já fica na mesa, ligado na mesa certa.</p>
     <div class="mt-10 grid sm:grid-cols-2 gap-6 max-w-4xl">
       <div class="sc-ticket">
         <b class="font-display text-2xl">Tablet da mesa</b>
@@ -161,7 +161,7 @@
       <div class="sc-ticket opacity-80">
         <b class="font-display text-2xl">Só QR Code</b>
         <div class="sc-picote"></div>
-        <ul class="space-y-2 text-texto-2">@foreach (['Cliente digita o número da mesa', 'Precisa de internet e bateria', 'Muita gente desiste no meio'] as $i)<li class="flex gap-2"><span class="text-tomate">{!! $icone('<path d="M6 6l12 12M18 6L6 18"/>', 20) !!}</span><span class="line-through decoration-tomate/50">{{ $i }}</span></li>@endforeach</ul>
+        <ul class="space-y-2 text-texto-2">@foreach (['Cliente digita o número da mesa', 'Precisa de internet e bateria', 'Cada um pede no seu aparelho'] as $i)<li class="flex gap-2"><span class="text-tomate">{!! $icone('<path d="M6 6l12 12M18 6L6 18"/>', 20) !!}</span><span class="line-through decoration-tomate/50">{{ $i }}</span></li>@endforeach</ul>
       </div>
     </div>
   </section>
@@ -170,7 +170,7 @@
   <section class="sc-escuro">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 py-20 grid lg:grid-cols-[1fr_auto] gap-12 items-center">
       <div>
-        <h2 class="font-display font-extrabold text-4xl sm:text-5xl tracking-[-.03em] text-white max-w-[16ch]">Quanto custa? A conta é esta aqui.</h2>
+        <h2 class="font-display font-extrabold text-4xl sm:text-5xl tracking-[-.03em] text-white max-w-[16ch]">Preço durante o beta</h2>
         <p class="mt-4 text-lg text-[#B7BEDD] max-w-[48ch]">Todas as funções liberadas, sem limite de mesas ou tablets. Se um dia passarmos a cobrar, você fica sabendo com 30 dias de antecedência.</p>
         <a href="/cadastro" class="sc-btn sc-btn-brasa mt-8">Começar agora</a>
       </div>
@@ -212,7 +212,7 @@
   <section class="bg-brasa text-white border-y-4 border-marinho">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 py-16 flex flex-col md:flex-row md:items-center gap-6">
       <div>
-        <h2 class="font-display font-extrabold text-4xl tracking-[-.03em] max-w-[18ch]">Seu restaurante pedindo pelo tablet ainda hoje.</h2>
+        <h2 class="font-display font-extrabold text-4xl tracking-[-.03em] max-w-[18ch]">Cadastre o cardápio e ative o primeiro tablet hoje.</h2>
         <p class="mt-3 text-lg text-white/90">Crie a conta e o painel guia você até o primeiro pedido.</p>
       </div>
       <a href="/cadastro" class="md:ml-auto sc-btn sc-btn-marinho shrink-0">Criar conta grátis</a>

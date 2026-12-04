@@ -171,5 +171,17 @@ checar("tablet volta sem sessão", req(T, "GET", "/api/tablet/estado", token=tk2
 m2 = next(x for x in req(A, "GET", "/api/salao/mesas")[1]["mesas"] if x["id"] == livre2)
 checar("salão mostra a mesa livre", m2["sessao"] is None)
 
+print("Modo suporte da plataforma")
+P = cliente()
+checar("login da plataforma", req(P, "POST", "/api/login", {"email": "dono@deufome.app", "senha": "senha-forte-123"})[0] == 200)
+tid = next(e for e in req(P, "GET", "/api/plataforma/estabelecimentos")[1]["estabelecimentos"] if e["nome"].startswith("Cantinho"))["id"]
+checar("dono de restaurante não acessa outro", req(A, "POST", f"/api/plataforma/estabelecimentos/{tid}/acessar")[0] == 403)
+checar("plataforma entra no painel do restaurante", req(P, "POST", f"/api/plataforma/estabelecimentos/{tid}/acessar")[0] == 200)
+me = req(P, "GET", "/api/me")[1]
+checar("me mostra modo suporte", me["suporte"] is True and me["papel"] in ("dono", "gerente"))
+checar("suporte não troca a senha do dono", req(P, "POST", "/api/minha-senha", {"atual": "x", "nova": "12345678"})[0] == 403)
+checar("volta para a plataforma", req(P, "POST", "/api/suporte/voltar")[0] == 200 and req(P, "GET", "/api/me")[1]["papel"] == "plataforma")
+checar("sem suporte não há volta", req(A, "POST", "/api/suporte/voltar")[0] == 403)
+
 print(f"\n{ok} ok, {falhas} falha(s)")
 sys.exit(1 if falhas else 0)

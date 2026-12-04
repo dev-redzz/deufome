@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#14215A">
 <meta name="description" content="@yield('descricao', 'Deu Fome: cardápio no tablet de cada mesa. O cliente pede sozinho, a cozinha recebe na hora e o caixa fecha a conta com tudo somado.')">
 <meta property="og:title" content="@yield('titulo', 'Deu Fome · Cada mesa com seu próprio cardápio')">
-<meta property="og:description" content="O cliente pede pelo tablet da mesa, a cozinha recebe na hora e a conta fecha sozinha.">
+<meta property="og:description" content="O cliente pede pelo tablet da mesa, a cozinha recebe na hora e o caixa fecha a conta com tudo somado.">
 <meta property="og:image" content="{{ $url }}/img/icone-escuro.png">
 <link rel="icon" href="/img/icone-escuro.png">
 <title>@yield('titulo', 'Deu Fome · Cada mesa com seu próprio cardápio')</title>

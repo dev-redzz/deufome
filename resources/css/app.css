@@ -2001,3 +2001,45 @@ html[data-tema="escuro"], html[data-tema-tablet="escuro"] {
   .recibo .carimbo { bottom: auto; top: 150px; right: 26px; font-size: 18px; }
 }
 @layer components { .aviso-zero { margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--mostarda-clara); color: var(--tinta); font-weight: 600; } }
+
+/* ================================================== v4.1: correções */
+/* A tela de login é sempre papel claro, mesmo com o Windows no modo escuro */
+.login {
+  --papel: #FFFCF4; --papel-2: #F7F1E4; --tinta: #172057; --tinta-2: #5C5F78; --picote: #D9CFBC;
+  --superficie: #FFFFFF; --texto: #172057; --texto-2: #5C5F78; --linha: #E6DDCB;
+}
+html .login .campo input, html[data-tema] .login .campo input, html .login .campo input:focus, html[data-tema] .login .campo input:focus {
+  background: #FFFFFF !important; color: #172057 !important; border: 1.5px solid #CFC5B2; caret-color: var(--brasa);
+}
+html .login .campo input:focus { border-color: #172057; box-shadow: 3px 3px 0 var(--brasa); }
+.login .campo input::placeholder { color: #9A9CB0; }
+.login .campo input:-webkit-autofill, .login .campo input:-webkit-autofill:hover, .login .campo input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #172057 !important; -webkit-box-shadow: 0 0 0 40px #FFFFFF inset !important; box-shadow: 0 0 0 40px #FFFFFF inset !important; transition: background-color 9999s;
+}
+.login .campo input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 40px #FFFFFF inset, 3px 3px 0 var(--brasa) !important; }
+.login .recibo, .login .recibo * { color: #172057; }
+.login .recibo { background: #FFFCF4; }
+.login .recibo::after { background: #FFFCF4; }
+.login .recibo .rc-c, .login .recibo .rc-l small { color: #5C5F78; }
+.login .recibo .rc-logo b span { color: var(--brasa); }
+.login .recibo .carimbo { color: var(--carimbo); top: 18px; right: 14px; font-size: 13px; padding: 3px 9px; }
+.login .mostrar-senha, .login [data-mostrar] { color: var(--brasa-escura); }
+
+@layer components {
+  .faixa-suporte { display: flex; align-items: center; gap: 10px; background: var(--mostarda); color: var(--marinho); padding: 10px 18px; font-weight: 600; position: sticky; top: 0; z-index: 20; border-bottom: 2px dashed rgba(23, 32, 87, .3); }
+  .faixa-suporte span { flex: 1; }
+  .faixa-suporte .btn { background: var(--marinho); color: #fff; }
+  .passos-imp { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .impressora-cfg h3 { display: flex; align-items: center; gap: 8px; }
+  .imprimir-fechar { font-size: 14px; }
+}
+.login .ver-senha { color: #C2410C !important; font-weight: 700; }
+.passos-imp { list-style: decimal !important; } .passos-imp li::marker { font-weight: 800; color: var(--brasa); }
+@layer components {
+  .toast.aviso { background: var(--mostarda); color: var(--marinho); box-shadow: 4px 4px 0 var(--tinta); max-width: min(560px, 90vw); }
+  .ponto-imp { width: 10px; height: 10px; border-radius: 50%; background: #9599B0; flex: none; display: inline-block; }
+  .ponto-imp.on, .imp-status.ligado .ponto-imp { background: #3BE07A; box-shadow: 0 0 0 4px rgba(59, 224, 122, .2); }
+  .ponto-imp.alerta, .imp-status.alerta .ponto-imp { background: var(--mostarda); }
+  .imp-status.alerta { color: var(--mostarda); }
+  .status-imp-cfg { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; background: var(--papel-2); font-size: 14.5px; }
+}

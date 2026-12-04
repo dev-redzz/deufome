@@ -47,6 +47,7 @@ Route::middleware('papel')->group(function () {
     Route::post('minha-senha', [SessaoController::class, 'minhaSenha']);
     Route::post('minha-conta', [SessaoController::class, 'minhaConta']);
     Route::post('sair-de-todos', [SessaoController::class, 'sairDeTodos']);
+    Route::post('suporte/voltar', [SessaoController::class, 'voltarSuporte']);
     Route::post('sugestoes', [SugestaoController::class, 'criar']);
     Route::get('avisos', [\App\Http\Controllers\AvisoController::class, 'listar']);
 });
@@ -140,6 +141,7 @@ Route::middleware('papel:plataforma')->prefix('plataforma')->controller(Platafor
     Route::get('estabelecimentos', 'estabelecimentos');
     Route::post('estabelecimentos', 'criar');
     Route::post('estabelecimentos/{id}', 'salvar')->whereNumber('id');
+    Route::post('estabelecimentos/{id}/acessar', 'acessar')->whereNumber('id');
     Route::get('backup', 'baixarBackup');
     Route::post('backup/enviar', 'enviarBackup');
     Route::get('status', 'status');

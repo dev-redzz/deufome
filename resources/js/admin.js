@@ -1,7 +1,7 @@
 import DF from './comum.js';
 
 (() => {
-  const { icone, real, esc, toast, api, modal, segundosDesde, tempo, imprimir, dataHora, contar } = DF;
+  const { icone, real, esc, toast, api, modal, segundosDesde, tempo, imprimir, situacaoImpressora, dataHora, contar } = DF;
   const MOVIMENTO = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let info = { google: false, cadastro: false, demo: false };
   const raiz = document.getElementById('raiz');
@@ -227,6 +227,11 @@ import DF from './comum.js';
   }
 
   /* ------------------------------------------------------------ LAYOUT */
+  document.addEventListener('click', async e => {
+    if (!e.target.closest('#voltarSuporte')) return;
+    try { await api('/api/suporte/voltar', { metodo: 'POST' }); location.href = '/admin'; } catch (er) { toast(er.message, 'erro'); }
+  });
+
   function layout() {
     const abas = ABAS_POR_PAPEL[eu.papel] || [];
     const gestor = ['dono', 'gerente'].includes(eu.papel);
@@ -241,6 +246,7 @@ import DF from './comum.js';
           <a href="/tablet" target="_blank" rel="noopener">${icone('tablet', 20, 2)} Abrir tablet</a>` : ''}</nav>
       </aside>
       <div class="area">
+        ${eu.suporte ? `<div class="faixa-suporte">${icone('escudo', 18, 2.2)}<span>Modo suporte: você está vendo o painel de <b>${esc(eu.estabelecimento || '')}</b> como ${esc(eu.nome)}.</span><button class="btn btn-p" id="voltarSuporte">Voltar para a plataforma</button></div>` : ''}
         <header class="topo-painel">
           <button class="icone-topo menu-movel" id="abrirMenu" aria-label="Abrir menu">${icone('menu', 22, 2.2)}</button>
           <span class="topo-titulo nome-estab">${esc(eu.estabelecimento || 'Administração')}</span>
@@ -492,10 +498,16 @@ import DF from './comum.js';
           <td><b>${esc(t.nome)}</b><br><small class="sutil">desde ${new Date(t.created_at.replace(' ', 'T') + 'Z').toLocaleDateString('pt-BR')}</small></td>
           <td>${esc(t.dono_email || '—')}</td><td>${t.mesas}</td><td>${t.tablets}</td><td>${t.pedidos_30d}</td><td>${real(t.faturado_30d)}</td>
           <td>${t.status === 'ativo' ? '<span class="chip verde">Ativo</span>' : '<span class="chip vermelho">Bloqueado</span>'}</td>
-          <td><div class="acoes">${t.status === 'ativo' ? `<button class="btn btn-p btn-perigo" data-status="bloqueado" data-id="${t.id}">Bloquear</button>` : `<button class="btn btn-p btn-claro" data-status="ativo" data-id="${t.id}">Desbloquear</button>`}</div></td>
+          <td><div class="acoes">${t.status === 'ativo' ? `<button class="btn btn-p btn-azul" data-acessar="${t.id}" data-nome="${esc(t.nome)}">${icone('seta', 14, 3)} Acessar painel</button><button class="btn btn-p btn-perigo" data-status="bloqueado" data-id="${t.id}">Bloquear</button>` : `<button class="btn btn-p btn-claro" data-status="ativo" data-id="${t.id}">Desbloquear</button>`}</div></td>
         </tr>`).join('')}</tbody></table></div>` : `<div class="vazio-painel"><b>Nenhum estabelecimento ainda.</b><span>Cadastre o primeiro restaurante e envie ao responsável o e-mail e a senha de acesso.</span></div>`);
     main().querySelector('#novo').onclick = novoEstabelecimento;
     main().onclick = async e => {
+      const ac = e.target.closest('[data-acessar]');
+      if (ac) {
+        if (!confirm(`Entrar no painel de ${ac.dataset.nome} como suporte? O acesso fica registrado.`)) return;
+        try { await api(`/api/plataforma/estabelecimentos/${ac.dataset.acessar}/acessar`, { metodo: 'POST' }); location.href = '/admin'; } catch (er) { falhou(er); }
+        return;
+      }
       const b = e.target.closest('[data-status]'); if (!b) return;
       if (b.dataset.status === 'bloqueado' && !confirm('Bloquear este estabelecimento? Os tablets e o painel dele param de funcionar na hora.')) return;
       try { await api(`/api/plataforma/estabelecimentos/${b.dataset.id}`, { metodo: 'POST', dados: { status: b.dataset.status } }); toast(b.dataset.status === 'ativo' ? 'Estabelecimento desbloqueado.' : 'Estabelecimento bloqueado.'); estabelecimentos(); }
@@ -638,6 +650,33 @@ import DF from './comum.js';
     return `<h1>${esc(r.estabelecimento)}</h1><div class="c">${esc(r.mesa || '')} · ${new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div><hr>${linhas}<hr>${extra}<div class="c" style="margin-top:3mm">${esc(r.impressao?.rodape || 'Obrigado pela preferência!')}</div>${[r.impressao?.endereco, r.impressao?.telefone, r.impressao?.instagram ? '@' + r.impressao.instagram : ''].filter(Boolean).map(t => `<div class="c">${esc(t)}</div>`).join('')}`;
   }
 
+  const imprimirAoFechar = () => { try { return localStorage.getItem('deufome_imprimir_fechar') === '1'; } catch { return false; } };
+  document.addEventListener('change', e => { if (e.target.id === 'impFechar') try { localStorage.setItem('deufome_imprimir_fechar', e.target.checked ? '1' : '0'); } catch {} });
+
+  /** Atalho .bat que abre o Chrome com impressão direta (sem a janela de imprimir). */
+  function baixarAtalho(tela) {
+    const url = location.origin + (tela === 'cozinha' ? '/cozinha' : '/admin');
+    const bat = ['@echo off', 'title Deu Fome', 'set "C=%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"',
+      'if not exist "%C%" set "C=%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"',
+      'if not exist "%C%" set "C=%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe"',
+      'if not exist "%C%" (echo Nao achei o Google Chrome. Instale o Chrome e tente de novo. & pause & exit /b)',
+      `start "" "%C%" --user-data-dir="%LocalAppData%\\DeuFome-${tela}" --kiosk-printing --app=${url}`, ''].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bat], { type: 'application/octet-stream' }));
+    a.download = `Deu Fome - ${tela === 'cozinha' ? 'Cozinha' : 'Caixa'}.bat`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  function textoStatusImp(sit = situacaoImpressora()) {
+    if (!sit) return `<span class="ponto-imp"></span><span><b>Neste computador:</b> ainda não testado. Toque em "Imprimir um teste".</span>`;
+    const quando = new Date(sit.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return sit.direta
+      ? `<span class="ponto-imp on"></span><span><b>Impressora conectada neste computador.</b> A última impressão (${quando}) foi direto, sem janela.</span>`
+      : `<span class="ponto-imp alerta"></span><span><b>Neste computador a janela de impressão ainda abre</b> (teste de ${quando}). Abra o Deu Fome pelo atalho e teste de novo.</span>`;
+  }
+  document.addEventListener('deufome:impressora', e => { const el = document.getElementById('statusImpCfg'); if (el) el.innerHTML = textoStatusImp(e.detail); });
+
   async function abrirComanda(id) {
     let r = null, cobrarTaxa = true, pessoas = 1, pagamentos = [], recebido = {};
     const m = modal('<div class="comanda"><div class="corpo">Carregando…</div></div>', { aoFechar: () => aba === 'salao' && salao() });
@@ -719,6 +758,7 @@ import DF from './comum.js';
           <div class="form-acoes">
             <button class="btn btn-borda" id="preConta">${icone('impressora', 18, 2)} Imprimir conta</button>
             ${s.status === 'conta_solicitada' ? '<button class="btn btn-borda" id="reabrir">Reabrir para pedidos</button>' : ''}
+            <label class="liga imprimir-fechar"><input type="checkbox" id="impFechar" ${imprimirAoFechar() ? 'checked' : ''}> Imprimir ao fechar</label>
             <span style="flex:1"></span>
             <button class="btn btn-sucesso" id="fechar" disabled>${icone('check', 20, 3)} Receber e liberar mesa</button>
           </div>` : `<div class="form-acoes"><span class="chip verde">Conta fechada</span><span style="flex:1"></span><button class="btn btn-borda" id="preConta">${icone('impressora', 18, 2)} Imprimir</button></div>`}`;
@@ -793,7 +833,12 @@ import DF from './comum.js';
         const b = e.target.closest('#fechar'); b.disabled = true;
         try {
           const res = await api(`/api/salao/sessoes/${id}/fechar`, { metodo: 'POST', dados: { cobrar_taxa: cobrarTaxa, pessoas, pagamentos: contas().total === 0 ? [] : pagamentos } });
-          toast(res.total ? `Conta de ${real(res.total)} recebida. Mesa liberada.` : 'Mesa liberada sem cobrança.'); m.fechar();
+          toast(res.total ? `Conta de ${real(res.total)} recebida. Mesa liberada.` : 'Mesa liberada sem cobrança.');
+          if (res.total && m.el.querySelector('#impFechar')?.checked) {
+            const { sub, taxa, desconto, gorjeta, total } = contas();
+            imprimir(textoConta(r, `<div class="l"><span>Consumo</span><span>${real(sub)}</span></div>${desconto ? `<div class="l"><span>Desconto</span><span>-${real(desconto)}</span></div>` : ''}${taxa ? `<div class="l"><span>Serviço ${r.taxa_servico}%</span><span>${real(taxa)}</span></div>` : ''}${gorjeta ? `<div class="l"><span>Gorjeta</span><span>${real(gorjeta)}</span></div>` : ''}<div class="l g"><span>TOTAL PAGO</span><span>${real(total)}</span></div>${pagamentos.map(p => `<div class="l"><span>${FORMAS[p.forma] || p.forma}</span><span>${real(p.valor)}</span></div>`).join('')}`));
+          }
+          m.fechar();
         } catch (er) { falhou(er); b.disabled = false; }
       }
     });
@@ -1313,7 +1358,18 @@ import DF from './comum.js';
           <div class="dupla">${campoP('pix_nome', 'Nome do recebedor', 'maxlength="25" placeholder="Como aparece no banco"')}${campoP('pix_cidade', 'Cidade', 'maxlength="15"')}</div>
           ${liga('gorjeta_ativa', 'Oferecer gorjeta no Pix', 'Opções de 5%, 10% e 15%, sempre opcionais.')}
           ${salvarPref}</div>`,
-      cozinha: `<div class="cartao"><h3>Tela da cozinha</h3>
+      cozinha: `<div class="cartao largo-cfg impressora-cfg"><h3>${icone('impressora', 20, 2)} Impressora sem a janela de imprimir</h3>
+          <p style="margin:0">Por segurança, o navegador sempre abre a janela de impressão. Para imprimir <b>direto</b> na impressora USB, sem perguntar nada, abra o Deu Fome pelo atalho abaixo no computador que tem a impressora.</p>
+          <ol class="passos-imp">
+            <li>Deixe a impressora térmica como <b>impressora padrão</b> do Windows (Configurações › Bluetooth e dispositivos › Impressoras e scanners). Desligue a opção "Permitir que o Windows gerencie a impressora padrão".</li>
+            <li>Baixe o atalho da tela que fica nesse computador e coloque na Área de Trabalho.</li>
+            <li>Abra sempre pelo atalho. Na primeira vez, entre com o e-mail e a senha.</li>
+            <li>Na cozinha, ligue <b>Impressão automática</b>: cada pedido novo sai sozinho. No caixa, marque <b>Imprimir ao fechar</b> na comanda.</li>
+          </ol>
+          <div class="status-imp-cfg" id="statusImpCfg">${textoStatusImp()}</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-azul" data-atalho="cozinha">${icone('baixar', 18, 2.2)} Atalho da cozinha</button><button class="btn btn-borda" data-atalho="caixa">${icone('baixar', 18, 2.2)} Atalho do caixa</button><button class="btn btn-borda" id="testeImp">${icone('impressora', 18, 2)} Imprimir um teste</button></div>
+          <p class="sutil" style="margin:0">Se o Windows avisar sobre o arquivo, clique em "Mais informações" e "Executar assim mesmo". O atalho só abre o Chrome no endereço do seu painel.</p></div>
+        <div class="cartao"><h3>Tela da cozinha</h3>
           <label class="campo">Avisar pedido atrasado depois de<select data-pref="cozinha_atraso_min">${[5, 10, 15, 20, 25, 30, 45, 60].map(n => `<option value="${n}" ${n === Number(p.cozinha_atraso_min) ? 'selected' : ''}>${n} minutos</option>`).join('')}</select></label>
           ${liga('cozinha_som', 'Som de pedido novo', 'Mostra o botão para ligar o som na tela da cozinha.')}
           <p class="sutil" style="margin:0">Cada categoria do cardápio diz se é preparada na <b>Cozinha</b> ou no <b>Bar</b>. Na tela da cozinha, escolha qual setor mostrar e cada impressora imprime só a sua parte.</p>
@@ -1360,6 +1416,8 @@ import DF from './comum.js';
         sp.disabled = true;
         try { await post({ preferencias: { ...p, inatividade_min: Number(p.inatividade_min), cozinha_atraso_min: Number(p.cozinha_atraso_min) } }); } catch (er) { falhou(er); } finally { sp.disabled = false; }
       }
+      const at = e.target.closest('[data-atalho]'); if (at) { baixarAtalho(at.dataset.atalho); toast('Atalho baixado. Coloque na Área de Trabalho e abra por ele.'); }
+      if (e.target.closest('#testeImp')) imprimir(`<h1>${esc(eu.estabelecimento || 'Deu Fome')}</h1><div class="c">Teste de impressão</div><hr><div class="l"><span>1x Impressora</span><span>OK</span></div><hr><div class="c">${new Date().toLocaleString('pt-BR')}</div>`);
       if (e.target.closest('#resumoTeste')) {
         try { const r = await api('/api/config/resumo-teste', { metodo: 'POST' }); toast(`Exemplo enviado para ${r.para}.`); } catch (er) { falhou(er); }
       }

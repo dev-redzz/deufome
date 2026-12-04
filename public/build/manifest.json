@@ -1,10 +1,10 @@
 {
-  "_comum-ZzVO6IG2.js": {
-    "file": "assets/comum-ZzVO6IG2.js",
+  "_comum-MuWDiP0a.js": {
+    "file": "assets/comum-MuWDiP0a.js",
     "name": "comum"
   },
   "resources/css/app.css": {
-    "file": "assets/app-HYJNZHV7.css",
+    "file": "assets/app-BqyTrrCE.css",
     "name": "app",
     "names": [
       "app.css"
@@ -13,30 +13,30 @@
     "isEntry": true
   },
   "resources/js/admin.js": {
-    "file": "assets/admin-FbOgDw4u.js",
+    "file": "assets/admin-CPEkttI4.js",
     "name": "admin",
     "src": "resources/js/admin.js",
     "isEntry": true,
     "imports": [
-      "_comum-ZzVO6IG2.js"
+      "_comum-MuWDiP0a.js"
     ]
   },
   "resources/js/cozinha.js": {
-    "file": "assets/cozinha-DYP044VX.js",
+    "file": "assets/cozinha-DvqMB0vk.js",
     "name": "cozinha",
     "src": "resources/js/cozinha.js",
     "isEntry": true,
     "imports": [
-      "_comum-ZzVO6IG2.js"
+      "_comum-MuWDiP0a.js"
     ]
   },
   "resources/js/tablet.js": {
-    "file": "assets/tablet-CeTbIbvf.js",
+    "file": "assets/tablet-D6wUdueV.js",
     "name": "tablet",
     "src": "resources/js/tablet.js",
     "isEntry": true,
     "imports": [
-      "_comum-ZzVO6IG2.js"
+      "_comum-MuWDiP0a.js"
     ]
   }
 }

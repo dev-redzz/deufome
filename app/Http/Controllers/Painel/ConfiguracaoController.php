@@ -111,6 +111,7 @@ class ConfiguracaoController extends Controller
     /** Pedido de exclusão da conta: confirma com o nome do restaurante e avisa a equipe do Deu Fome. */
     public function pedirExclusao()
     {
+        \App\Http\Controllers\Auth\SessaoController::bloquearNoSuporte();
         $u = usuario();
         if ($u['papel'] !== 'dono') {
             erro(403, 'Só o dono pode pedir a exclusão da conta.');
