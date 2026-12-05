@@ -653,21 +653,15 @@ import DF from './comum.js';
   const imprimirAoFechar = () => { try { return localStorage.getItem('deufome_imprimir_fechar') === '1'; } catch { return false; } };
   document.addEventListener('change', e => { if (e.target.id === 'impFechar') try { localStorage.setItem('deufome_imprimir_fechar', e.target.checked ? '1' : '0'); } catch {} });
 
-  /** Atalho .bat que abre o Chrome com impressão direta (sem a janela de imprimir). */
-  function baixarAtalho(tela) {
+  /**
+   * Comando do PowerShell que cria na Área de Trabalho um atalho do Chrome com impressão direta (--kiosk-printing).
+   * O Windows (Controle de Aplicativo Inteligente) bloqueia arquivos .bat baixados; um atalho criado no próprio PC não é bloqueado.
+   */
+  function comandoAtalho(tela) {
     const url = location.origin + (tela === 'cozinha' ? '/cozinha' : '/admin');
-    const bat = ['@echo off', 'title Deu Fome', 'set "C=%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"',
-      'if not exist "%C%" set "C=%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"',
-      'if not exist "%C%" set "C=%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe"',
-      'if not exist "%C%" (echo Nao achei o Google Chrome. Instale o Chrome e tente de novo. & pause & exit /b)',
-      `start "" "%C%" --user-data-dir="%LocalAppData%\\DeuFome-${tela}" --kiosk-printing --app=${url}`, ''].join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([bat], { type: 'application/octet-stream' }));
-    a.download = `Deu Fome - ${tela === 'cozinha' ? 'Cozinha' : 'Caixa'}.bat`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    const nome = tela === 'cozinha' ? 'Cozinha' : 'Caixa';
+    return `$c=@("$env:ProgramFiles\\Google\\Chrome\\Application\\chrome.exe","\${env:ProgramFiles(x86)}\\Google\\Chrome\\Application\\chrome.exe","$env:LOCALAPPDATA\\Google\\Chrome\\Application\\chrome.exe")|?{Test-Path $_}|select -First 1; if(!$c){Write-Host 'Instale o Google Chrome primeiro.'}else{$w=New-Object -ComObject WScript.Shell; $a=$w.CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\\Deu Fome - ${nome}.lnk"); $a.TargetPath=$c; $a.Arguments='--user-data-dir="C:\\DeuFome\\${tela}" --kiosk-printing --app=${url}'; $a.IconLocation="$c,0"; $a.Save(); Write-Host 'Atalho "Deu Fome - ${nome}" criado na Area de Trabalho.'}`;
   }
-
   function textoStatusImp(sit = situacaoImpressora()) {
     if (!sit) return `<span class="ponto-imp"></span><span><b>Neste computador:</b> ainda não testado. Toque em "Imprimir um teste".</span>`;
     const quando = new Date(sit.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -676,6 +670,12 @@ import DF from './comum.js';
       : `<span class="ponto-imp alerta"></span><span><b>Neste computador a janela de impressão ainda abre</b> (teste de ${quando}). Abra o Deu Fome pelo atalho e teste de novo.</span>`;
   }
   document.addEventListener('deufome:impressora', e => { const el = document.getElementById('statusImpCfg'); if (el) el.innerHTML = textoStatusImp(e.detail); });
+
+  async function copiarAtalho(tela) {
+    const cmd = comandoAtalho(tela);
+    try { await navigator.clipboard.writeText(cmd); toast('Comando copiado. Agora cole no PowerShell e aperte Enter.'); }
+    catch { formulario('Comando do atalho', `<p style="margin:0">Selecione tudo e copie (Ctrl+C):</p><textarea readonly rows="7" class="cmd-atalho">${esc(cmd)}</textarea>`, { enviar: 'Fechar', aoEnviar: async () => {} }); }
+  }
 
   async function abrirComanda(id) {
     let r = null, cobrarTaxa = true, pessoas = 1, pagamentos = [], recebido = {};
@@ -1362,13 +1362,13 @@ import DF from './comum.js';
           <p style="margin:0">Por segurança, o navegador sempre abre a janela de impressão. Para imprimir <b>direto</b> na impressora USB, sem perguntar nada, abra o Deu Fome pelo atalho abaixo no computador que tem a impressora.</p>
           <ol class="passos-imp">
             <li>Deixe a impressora térmica como <b>impressora padrão</b> do Windows (Configurações › Bluetooth e dispositivos › Impressoras e scanners). Desligue a opção "Permitir que o Windows gerencie a impressora padrão".</li>
-            <li>Baixe o atalho da tela que fica nesse computador e coloque na Área de Trabalho.</li>
-            <li>Abra sempre pelo atalho. Na primeira vez, entre com o e-mail e a senha.</li>
+            <li>Clique em <b>Copiar comando</b> da tela que fica nesse computador. Abra o <b>PowerShell</b> (procure "PowerShell" no menu Iniciar), cole com o botão direito e aperte Enter. O atalho aparece na Área de Trabalho.</li>
+            <li>Abra o Deu Fome sempre por esse atalho. Na primeira vez, entre com o e-mail e a senha.</li>
             <li>Na cozinha, ligue <b>Impressão automática</b>: cada pedido novo sai sozinho. No caixa, marque <b>Imprimir ao fechar</b> na comanda.</li>
           </ol>
           <div class="status-imp-cfg" id="statusImpCfg">${textoStatusImp()}</div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-azul" data-atalho="cozinha">${icone('baixar', 18, 2.2)} Atalho da cozinha</button><button class="btn btn-borda" data-atalho="caixa">${icone('baixar', 18, 2.2)} Atalho do caixa</button><button class="btn btn-borda" id="testeImp">${icone('impressora', 18, 2)} Imprimir um teste</button></div>
-          <p class="sutil" style="margin:0">Se o Windows avisar sobre o arquivo, clique em "Mais informações" e "Executar assim mesmo". O atalho só abre o Chrome no endereço do seu painel.</p></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-azul" data-atalho="cozinha">${icone('copiar', 18, 2.2)} Copiar comando da cozinha</button><button class="btn btn-borda" data-atalho="caixa">${icone('copiar', 18, 2.2)} Copiar comando do caixa</button><button class="btn btn-borda" id="testeImp">${icone('impressora', 18, 2)} Imprimir um teste</button></div>
+          <p class="sutil" style="margin:0">O comando só cria um atalho do Google Chrome que abre o seu painel com a impressão direta ligada. Ele não instala nada.</p></div>
         <div class="cartao"><h3>Tela da cozinha</h3>
           <label class="campo">Avisar pedido atrasado depois de<select data-pref="cozinha_atraso_min">${[5, 10, 15, 20, 25, 30, 45, 60].map(n => `<option value="${n}" ${n === Number(p.cozinha_atraso_min) ? 'selected' : ''}>${n} minutos</option>`).join('')}</select></label>
           ${liga('cozinha_som', 'Som de pedido novo', 'Mostra o botão para ligar o som na tela da cozinha.')}
@@ -1416,7 +1416,7 @@ import DF from './comum.js';
         sp.disabled = true;
         try { await post({ preferencias: { ...p, inatividade_min: Number(p.inatividade_min), cozinha_atraso_min: Number(p.cozinha_atraso_min) } }); } catch (er) { falhou(er); } finally { sp.disabled = false; }
       }
-      const at = e.target.closest('[data-atalho]'); if (at) { baixarAtalho(at.dataset.atalho); toast('Atalho baixado. Coloque na Área de Trabalho e abra por ele.'); }
+      const at = e.target.closest('[data-atalho]'); if (at) copiarAtalho(at.dataset.atalho);
       if (e.target.closest('#testeImp')) imprimir(`<h1>${esc(eu.estabelecimento || 'Deu Fome')}</h1><div class="c">Teste de impressão</div><hr><div class="l"><span>1x Impressora</span><span>OK</span></div><hr><div class="c">${new Date().toLocaleString('pt-BR')}</div>`);
       if (e.target.closest('#resumoTeste')) {
         try { const r = await api('/api/config/resumo-teste', { metodo: 'POST' }); toast(`Exemplo enviado para ${r.para}.`); } catch (er) { falhou(er); }

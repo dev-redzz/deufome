@@ -4,7 +4,7 @@
     "name": "comum"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BqyTrrCE.css",
+    "file": "assets/app-D1wO7k_l.css",
     "name": "app",
     "names": [
       "app.css"
@@ -13,7 +13,7 @@
     "isEntry": true
   },
   "resources/js/admin.js": {
-    "file": "assets/admin-CPEkttI4.js",
+    "file": "assets/admin-DCvA5oos.js",
     "name": "admin",
     "src": "resources/js/admin.js",
     "isEntry": true,

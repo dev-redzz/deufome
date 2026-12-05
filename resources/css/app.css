@@ -2043,3 +2043,32 @@ html .login .campo input:focus { border-color: #172057; box-shadow: 3px 3px 0 va
   .imp-status.alerta { color: var(--mostarda); }
   .status-imp-cfg { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; background: var(--papel-2); font-size: 14.5px; }
 }
+
+/* ================================================== v4.3: tema escuro legível */
+:root { color-scheme: light; }
+html[data-tema="escuro"], html[data-tema-tablet="escuro"] { color-scheme: dark; }
+.login { color-scheme: light; }
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, textarea:-webkit-autofill, select:-webkit-autofill {
+  -webkit-text-fill-color: var(--texto) !important; caret-color: var(--texto);
+  -webkit-box-shadow: 0 0 0 60px var(--superficie) inset !important; transition: background-color 9999s;
+}
+html[data-tema="escuro"] input:-webkit-autofill { -webkit-box-shadow: 0 0 0 60px #12163A inset !important; }
+html[data-tema="escuro"] select option { background: #1B2042; color: #EEF0FA; }
+html[data-tema="escuro"] :is(.campo input, .campo select, .campo textarea, .cupom-campo input, .pagamento select, .pagamento input, .divisao input, .troco input, .adicional-linha input, .tripla select, .pm-campos input) { color: #EEF0FA; background: #12163A; border-color: #3A4277; }
+html[data-tema="escuro"] :is(.campo input, .campo textarea, .cupom-campo input)::placeholder { color: #8C91B3; }
+html[data-tema="escuro"] .btn-claro { background: #2C3364; color: #FFD98A; }
+html[data-tema="escuro"] .chip.amarelo { background: rgba(255, 194, 26, .14); color: #FFD24D; }
+html[data-tema="escuro"] .chip { color: #FF9A6B; }
+html[data-tema="escuro"] .chip.cinza { color: #B9BDD8; }
+html[data-tema="escuro"] .chip.verde { color: #5BE39A; }
+html[data-tema="escuro"] .chip.vermelho { color: #FF7A85; }
+html[data-tema="escuro"] .dica-guiada, html[data-tema="escuro"] .aviso-zero, html[data-tema="escuro"] .status-imp-cfg { background: #2A2A3E; color: #FFE3A3; }
+html[data-tema="escuro"] .aviso { color: #EEF0FA; }
+html[data-tema="escuro"] .cat-vazia, html[data-tema="escuro"] .pessoa.nova { color: #FF9A6B; }
+html[data-tema="escuro"] .nota-prato.boa { background: rgba(47, 158, 68, .2); color: #5BE39A; }
+html[data-tema="escuro"] .nota-prato.media { background: rgba(255, 194, 26, .16); color: #FFD24D; }
+html[data-tema="escuro"] .nota-prato.ruim { background: rgba(215, 38, 61, .2); color: #FF7A85; }
+.opcao:not(.marcada) .check svg { opacity: 0; }
+.cc-valor { font-size: 24px; white-space: nowrap; }
+.cupom-cartao { grid-template-columns: 132px minmax(0, 1fr); }
+.cmd-atalho { width: 100%; font-family: var(--mono); font-size: 12px; border-radius: 8px; border: 1.5px solid var(--linha); padding: 10px; background: var(--papel-2); color: var(--texto); }
